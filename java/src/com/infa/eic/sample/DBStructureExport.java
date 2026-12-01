@@ -109,6 +109,8 @@ public class DBStructureExport {
 		int total = 1000;
 		int offset = 0;
 		int skipped = 0;
+		// objects returned by the search that belong to a different resource
+		int skippedOtherResource = 0;
 
 		// Standard Lucene style object query to get assets of a given type from a given
 		// resource.
@@ -137,6 +139,14 @@ public class DBStructureExport {
 
 			// Iterate over returned objects and add them to the return hashmap
 			for (ObjectResponse or : response.getItems()) {
+
+				// the catalog search is not an exact match on core.resourceName, so objects from
+				// resources with a similar name are also returned (e.g. <resourceName>_dq_profiling,
+				// or AdventureWorks vs AdventureWorks2014) - only use objects from this resource
+				if (!or.getId().startsWith(resourceName + "://")) {
+					skippedOtherResource++;
+					continue;
+				}
 
 				// check - if external objects are to be excluded and the id
 				if (excludeExtDbItems && this.isIdFromExternalDB(or.getId())) {
@@ -197,8 +207,9 @@ public class DBStructureExport {
 		long sortStart = System.currentTimeMillis();
 		Collections.sort(dbStructLines);
 		long sortEnd = System.currentTimeMillis();
-		System.out.println("\tcolumns processed " + dbStructLines.size() + " skipped:" + skipped + " sort time:"
-				+ (sortEnd - sortStart) + "milliseconds");
+		System.out.println("\tcolumns processed " + dbStructLines.size() + " skipped:" + skipped
+				+ " skipped (other resource):" + skippedOtherResource + " sort time:" + (sortEnd - sortStart)
+				+ "milliseconds");
 		if (includeAxonTermLink) {
 			System.out.println("\tAxon terms linked: " + axonLinks);
 		}

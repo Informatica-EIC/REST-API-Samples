@@ -50,9 +50,16 @@
         </dependency>
         <!-- for v1 api calls (not covered in client.jar) -->
         <dependency>
-            <groupId>org.apache.httpcomponents</groupId>
-            <artifactId>httpclient</artifactId>
-            <version>4.5.14</version>
+            <groupId>org.apache.httpcomponents.client5</groupId>
+            <artifactId>httpclient5</artifactId>
+            <version>5.6.5</version>
+            <exclusions>
+                <!-- the EDC client jar already bundles slf4j 2.x (and the log4j binding) - avoid a second, older copy on the classpath -->
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
     </dependencies>

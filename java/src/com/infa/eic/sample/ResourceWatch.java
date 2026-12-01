@@ -21,15 +21,14 @@ import javax.swing.JOptionPane;
 import javax.swing.JPasswordField;
 
 import org.apache.commons.io.comparator.NameFileComparator;
-import org.apache.http.HttpResponse;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.client.ClientProtocolException;
-import org.apache.http.client.CredentialsProvider;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.hc.client5.http.auth.AuthScope;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
@@ -486,8 +485,37 @@ public class ResourceWatch {
 	}
 
 	/**
+	 * call a v1 catalog api (GET) using basic authentication (userName/pwd) and
+	 * return the response body (json) as a string
+	 *
+	 * the http client and response are closed before returning
+	 *
+	 * @param url         the full url to call
+	 * @param printStatus true to print the http status code to the console
+	 * @return the response body (empty string if the response has no body)
+	 * @throws IOException if the call fails
+	 */
+	protected String httpGetJson(String url, boolean printStatus) throws IOException {
+		BasicCredentialsProvider provider = new BasicCredentialsProvider();
+		// AuthScope(null, -1) = any host/port
+		provider.setCredentials(new AuthScope(null, -1),
+				new UsernamePasswordCredentials(userName, pwd.toCharArray()));
+
+		try (CloseableHttpClient client = HttpClients.custom().setDefaultCredentialsProvider(provider).build()) {
+			return client.execute(new HttpGet(url), response -> {
+				if (printStatus) {
+					System.out.println("\tstatusCode=" + response.getCode());
+				}
+				HttpEntity entity = response.getEntity();
+				// json is utf-8 unless the server states a charset
+				return entity == null ? "" : EntityUtils.toString(entity, java.nio.charset.StandardCharsets.UTF_8);
+			});
+		}
+	}
+
+	/**
 	 * get a list of resources by filtering the resource type
-	 * 
+	 *
 	 * @param resourceTypes (list of resource types)
 	 * @return List of resources that match the filter condition
 	 */
@@ -495,41 +523,21 @@ public class ResourceWatch {
 
 		ArrayList<String> filteredResourceList = new ArrayList<String>();
 
-		CredentialsProvider provider = new BasicCredentialsProvider();
-		UsernamePasswordCredentials credentials = new UsernamePasswordCredentials(userName, pwd);
-		provider.setCredentials(AuthScope.ANY, credentials);
-
-		HttpClient client = HttpClientBuilder.create().setDefaultCredentialsProvider(provider).build();
-
 		String eicUrlV1CatalogResources = restURL + "/1/catalog/resources";
 		if (printToConsole) {
 			System.out.println("\tconnecting to... " + eicUrlV1CatalogResources + " user=" + this.userName);
 		}
 
-		HttpResponse response;
 		try {
-			response = client.execute(new HttpGet(eicUrlV1CatalogResources));
-			int statusCode = response.getStatusLine().getStatusCode();
-			if (printToConsole) {
-				System.out.println("\tstatusCode=" + statusCode);
-			}
-			// System.out.println("\tresponse:" + response.toString());
-			BufferedReader br = new BufferedReader(new InputStreamReader((response.getEntity().getContent())));
-
-			String output;
-			StringBuffer json = new StringBuffer();
-			// System.out.println("\tOutput from Server .... \n");
-			while ((output = br.readLine()) != null) {
-				// System.out.println("\tline: " + output);
-				json.append(output);
-			}
+			// prints the http status code when printToConsole is true
+			String json = httpGetJson(eicUrlV1CatalogResources, printToConsole);
 
 			Gson gson = new GsonBuilder().create();
 			List<ResourceSimpleProps> resourceList;
 
 			// System.out.println("\tjson response body=" + json);
 
-			ResourceSimpleProps[] arr = gson.fromJson(json.toString(), ResourceSimpleProps[].class);
+			ResourceSimpleProps[] arr = gson.fromJson(json, ResourceSimpleProps[].class);
 			resourceList = Arrays.asList(arr);
 
 			if (resourceList != null) {
@@ -556,8 +564,6 @@ public class ResourceWatch {
 				}
 			}
 
-		} catch (ClientProtocolException e) {
-			e.printStackTrace();
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
@@ -594,12 +600,6 @@ public class ResourceWatch {
 		// isMonitorMode);
 		Map<String, String> resourceJobs = new HashMap<String, String>();
 
-		CredentialsProvider provider = new BasicCredentialsProvider();
-		UsernamePasswordCredentials credentials = new UsernamePasswordCredentials(userName, pwd);
-		provider.setCredentials(AuthScope.ANY, credentials);
-
-		HttpClient client = HttpClientBuilder.create().setDefaultCredentialsProvider(provider).build();
-
 		String eicUrlV1CatalogResources = restURL + "/1/catalog/resources/jobs";
 		if (!isMonitorMode) {
 			// init/startup mode - be more verbose in printing to the console
@@ -608,22 +608,10 @@ public class ResourceWatch {
 
 		Map<String, Long> purgedMap = new HashMap<String, Long>();
 
-		HttpResponse response;
 		try {
-			response = client.execute(new HttpGet(eicUrlV1CatalogResources));
-			int statusCode = response.getStatusLine().getStatusCode();
-			if (!isMonitorMode) {
-				System.out.println("\tstatusCode=" + statusCode);
-				// System.out.println("\tresponse:" + response.toString());
-			}
-			BufferedReader br = new BufferedReader(new InputStreamReader((response.getEntity().getContent())));
-
 			// get the json resultset from the api call
-			String output;
-			StringBuffer json = new StringBuffer();
-			while ((output = br.readLine()) != null) {
-				json.append(output);
-			}
+			// (prints the http status code in init/startup mode)
+			String json = httpGetJson(eicUrlV1CatalogResources, !isMonitorMode);
 
 			// note: java sucks at reading json natively, so we use gson (google json libs)
 			// & the JobSimpleProps class
@@ -631,7 +619,7 @@ public class ResourceWatch {
 			// easier iterating
 			Gson gson = new GsonBuilder().create();
 			List<JobSimpleProps> jobList;
-			JobSimpleProps[] arr = gson.fromJson(json.toString(), JobSimpleProps[].class);
+			JobSimpleProps[] arr = gson.fromJson(json, JobSimpleProps[].class);
 			jobList = Arrays.asList(arr);
 
 			if (jobList != null) {
@@ -778,8 +766,6 @@ public class ResourceWatch {
 
 			} // if there are jobs to process
 
-		} catch (ClientProtocolException e) {
-			e.printStackTrace();
 		} catch (IOException e) {
 			e.printStackTrace();
 		}

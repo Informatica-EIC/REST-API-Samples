@@ -10,15 +10,15 @@ for setup notes - refer to README.MD
 
 TLDR
 
-- requires python 3.11+ (older, unsupported versions are not tested) - the preferred way to run is [uv](https://docs.astral.sh/uv/) (installs python and the packages in requirements.txt - requests & python-dotenv - in an isolated environment; no venv/pip steps).  see [README.md](README.md#getting-started)
+- requires python 3.11+ (older, unsupported versions are not tested) - the preferred way to run is [uv](https://docs.astral.sh/uv/) (installs python and the packages in pyproject.toml - requests, python-dotenv, openpyxl - in an isolated environment; no venv/pip steps).  see [README.md](README.md#getting-started)
 - to setup edc connectivity   (one time effort for all scripts)
-    `uv run --no-project --with-requirements requirements.txt python findDomainsToFix.py --setup`
+    `uv run findDomainsToFix.py --setup`
         you will be prompted for edc url:port, userid and pwd - default will save to .env file 
 - (alternative without uv: create a venv, `pip install -r requirements.txt`, then run `python findDomainsToFix.py` - see the README)
 
 # usage
 
-`uv run --no-project --with-requirements requirements.txt python findDomainsToFix.py` (use -h to print all options)
+`uv run findDomainsToFix.py` (use -h to print all options)
 
 ```
 findDomainsToFix.py starting in C:\dev\REST-API-Samples\python

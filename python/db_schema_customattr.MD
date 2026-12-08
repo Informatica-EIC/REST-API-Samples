@@ -127,12 +127,12 @@ this utility is written in python and can be executed in 2 ways:-
 ## Enrionment Setup (one time process) - as python script
 - get code from git repository (into any folder)
   - git clone https://github.com/Informatica-EIC/REST-API-Samples.git
-- install [uv](https://docs.astral.sh/uv/) (preferred - works on any platform, see [README.md](README.md#getting-started)).  uv downloads python 3.12 and the 3rd party libraries (requests, python-dotenv) into an isolated environment, so there is no venv/activate/pip step
+- install [uv](https://docs.astral.sh/uv/) (preferred - works on any platform, see [README.md](README.md#getting-started)).  uv downloads python (3.12, see `.python-version`) and the 3rd party libraries (requests, python-dotenv) into an isolated environment, so there is no venv/activate/pip step
 - setup connection to EDC (creates .env file, or other name of your choice)
-  - `uv run --no-project --python 3.12 --with-requirements requirements.txt python setupConnection.py`      (alternative - `... python db_schema_customattr.py --setup`)
+  - `uv run setupConnection.py`      (alternative - `uv run db_schema_customattr.py --setup`)
     - you will be promted for edc url, user id, pwd and have the option to write to .env file.  default file is named .env (in current folder)
 - run the script
-  - `uv run --no-project --python 3.12 --with-requirements requirements.txt python db_schema_customattr.py -h`
+  - `uv run db_schema_customattr.py -h`
 
 alternative without uv (manual environment):
 - linux 8.x/macos - `python3.12 -m venv .venv`;  windows - `python -m venv .venv`  (use py --list to list available python versions)

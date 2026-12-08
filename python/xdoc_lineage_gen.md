@@ -152,16 +152,16 @@ to summarize (any platform, from the `python` folder):
 
 - install uv (one time) - see the README
 - run with the packages from requirements.txt (requires internet access the first time, then cached)
-  - `uv run --no-project --with-requirements requirements.txt python xdoc_lineage_gen.py -h`
+  - `uv run xdoc_lineage_gen.py -h`
   - the packages are:
     - requests  - common libraries for http processing
     - python-dotenv - command-line handling
     - openpyxl - some utilities read/write excel  (not used for xdoc_lineage_gen)
 - configure connection to EDC (stores as a .env file, or other as needed, one time for each EDC instance)
-  - `uv run --no-project --with-requirements requirements.txt python xdoc_lineage_gen.py --setup`
+  - `uv run xdoc_lineage_gen.py --setup`
     - prompts user for edc url (https://server:port), user and password
 - run the xdoc_lineage_gen process
-  - `uv run --no-project --with-requirements requirements.txt python xdoc_lineage_gen.py -rn <resource_to_process>`
+  - `uv run xdoc_lineage_gen.py -rn <resource_to_process>`
 
 alternative without uv: create a virtual environment (`python3 -m venv .venv`), activate it (`source .venv/bin/activate`), `python -m pip install -r requirements.txt`, and then use `python xdoc_lineage_gen.py ...`
 

@@ -1,0 +1,15 @@
+[project]
+name = "edc-rest-api-samples-python"
+version = "0.0.0"
+description = "Informatica EDC REST API sample scripts (python)"
+requires-python = ">=3.11"
+# keep in step with requirements.txt (used by pip / docker):  uv add -r requirements.txt
+dependencies = [
+    "requests",
+    "openpyxl",
+    "python-dotenv",
+]
+
+[tool.uv]
+# the scripts are not a python package - uv only creates .venv and installs the dependencies
+package = false

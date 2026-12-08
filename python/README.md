@@ -4,8 +4,9 @@ contains examples for connecting to and querying EDC via python
 
 Requirements
 ------------
-* python 3.6+ - legacy python will not be actively tested - best to use recent versions like 3.8+, since v3.6 is no longer supported - see https://endoflife.date/python
-  * if you can't easily install python 3.x (e.g 3.7, 3.8, 3.9, 3.10) - you could use docker to run the code in a python3 container, or send a request for us to create a compiled binary executable (e.g. using pyinstaller)
+* **uv (recommended)** - https://docs.astral.sh/uv/ - one tool that downloads python versions, keeps a separate environment for each project/script run and installs the packages in `requirements.txt` - no manual venv/activate/pip steps, and nothing changes in other python installs on the machine.  see [Getting Started](#getting-started)
+* python 3.11+ - the oldest python version that is still supported (see https://endoflife.date/python).  older versions (3.10 and earlier) are no longer supported and are not tested - the scripts may still work, but problems found only on older versions will not be fixed.  uv installs the version you ask for (e.g. `--python 3.12`), so a separate python install is not needed
+  * if you can't install uv or python - you could use docker to run the code in a python3 container (see `pydocker.ps1` / `pydocker.sh` and `Dockerfile`), or send a request for us to create a compiled binary executable (e.g. using pyinstaller)
 * Python editors (ide/environments)
   * VS Code - great support for python & other languages, free an runs on all platforms  https://code.visualstudio.com/
   * pycharm - https://www.jetbrains.com/pycharm/
@@ -21,9 +22,53 @@ Requirements
  
 Getting Started
 ---------------
-* verify that python is installed - v3.6+
-* Create a new VSCode/pycharm/Eclipse Project and import/use the files in the python folder (not the java folder)
+* Clone this repository and open a terminal in the `python` folder (not the java folder)
 * Ensure EDC is running while executing the samples - try/except code will catch & immediately exit
+* the preferred way to run the scripts is with [uv](https://docs.astral.sh/uv/) - see below.  (a manual venv + pip also works - see "Alternative")
+
+### Run a script with uv (recommended)
+
+1. install uv (one time) - https://docs.astral.sh/uv/getting-started/installation/
+   * windows: `winget install --id=astral-sh.uv -e`   (or `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`)
+   * linux/macos: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+2. run any script - uv creates an isolated, cached environment, installs the packages from `requirements.txt` (requests, openpyxl, python-dotenv) and starts the script:
+
+   ```
+   uv run --no-project --with-requirements requirements.txt python listAndCountCustomAttributes.py -h
+   ```
+
+   * `--no-project` - the scripts are not a python package, so uv does not look for a `pyproject.toml`
+   * `--with-requirements requirements.txt` - the packages the scripts need
+   * everything after `python` is the normal command line of the script - e.g. `python listAndCountCustomAttributes.py -v .env` (see [REST API Authentication](#rest-api-authentication) for the connection settings)
+3. choose the python version with `--python`.  uv downloads it if it is not installed, and other python installs are not changed
+
+   ```
+   uv run --no-project --python 3.12 --with-requirements requirements.txt python listAndCountCustomAttributes.py -v .env
+   ```
+
+   * `uv python list` shows the versions that are available
+
+example - one time connection setup, then a script (the first run downloads python and the packages, later runs start immediately):
+
+```
+uv run --no-project --with-requirements requirements.txt python setupConnection.py
+uv run --no-project --with-requirements requirements.txt python listAndCountCustomAttributes.py -v .env
+```
+
+**IDE / repeated use** - to keep one environment in the folder (VS Code, pycharm: select `.venv/Scripts/python.exe` (windows) or `.venv/bin/python` (linux/macos) as the interpreter):
+
+```
+uv venv --python 3.12
+uv pip install -r requirements.txt
+uv run python listAndCountCustomAttributes.py -h
+```
+
+`uv run` uses the `.venv` in the current folder; there is no need to activate it.
+
+**Behind a corporate proxy/firewall** - if uv fails with a certificate error (e.g. `invalid peer certificate: UnknownIssuer`) when it downloads python or packages, add `--system-certs` so uv uses the operating system certificate store (e.g. `uv run --system-certs --no-project ...`).  if the environment variable `SSL_CERT_FILE` points to a certificate bundle that does not include the package index (pypi.org), unset it for the uv command.
+
+### Alternative: python venv + pip
+
 * best practice is to use a virtual environment with python
   * e.g. python -m venv .venv  
   * and then 
@@ -31,8 +76,9 @@ Getting Started
     * .venv/Scripts/activate.ps1 (for windows powershell)
       Note:  you may need to execute `Set-ExecutionPolicy unrestricted` for powershell (run powershell as administrator to do this)
     * .venv/Scripts/activate.bat (windows cmd - rarely tested, preference should be powershell/windows terminal)
-  * after activating (or using your base python3.6+), execute `pip install -r requirements.txt` (will install any packages referecned in requirements .txt file - including requests, openpyxl and python-dotenv)
+  * after activating (or using your base python3.11+), execute `pip install -r requirements.txt` (will install any packages referecned in requirements .txt file - including requests, openpyxl and python-dotenv)
     * this will require internet access.  if you don't have direct access - we will need to create a download package/instructions for each platform (linux/windows/macos)
+  * then run the scripts with `python <script>.py` (the examples in the other documents use this form - with uv, put `uv run --no-project --with-requirements requirements.txt` in front of `python`)
 
 
 REST API Authentication

@@ -145,24 +145,23 @@ optional arguments:
 
 ## Installation/Setup
 
-Follow notes outlined here: [README.md](../README.md)
-pre-requisite is python 3.6 or higher. 
+Follow notes outlined here: [README.md](README.md#getting-started)
+pre-requisite is python 3.11 or higher (older, unsupported versions are not tested) - the preferred way to run is [uv](https://docs.astral.sh/uv/), which installs python and the packages in an isolated environment (no venv/activate/pip steps).
 
-to summarize, a good approach would be (for linux/macos):
+to summarize (any platform, from the `python` folder):
 
-- create a virtual environment  (one time process)
-  - `python3 -m venv .venv`
-- activate the virtual environment (each time you need to)
-  - `source .venv/bin/activate`
-- download dependent packages (requires internet access, 1 time process)
-  - `python -m pip install -r requirements.txt`
-  - this will install the following packages:
+- install uv (one time) - see the README
+- run with the packages from requirements.txt (requires internet access the first time, then cached)
+  - `uv run --no-project --with-requirements requirements.txt python xdoc_lineage_gen.py -h`
+  - the packages are:
     - requests  - common libraries for http processing
     - python-dotenv - command-line handling
     - openpyxl - some utilities read/write excel  (not used for xdoc_lineage_gen)
 - configure connection to EDC (stores as a .env file, or other as needed, one time for each EDC instance)
-  - python xdoc_lineage_gen.py --setup
+  - `uv run --no-project --with-requirements requirements.txt python xdoc_lineage_gen.py --setup`
     - prompts user for edc url (https://server:port), user and password
 - run the xdoc_lineage_gen process
-  - python xdoc_lineage_gen -rn `<resource_to_process>`
+  - `uv run --no-project --with-requirements requirements.txt python xdoc_lineage_gen.py -rn <resource_to_process>`
+
+alternative without uv: create a virtual environment (`python3 -m venv .venv`), activate it (`source .venv/bin/activate`), `python -m pip install -r requirements.txt`, and then use `python xdoc_lineage_gen.py ...`
 

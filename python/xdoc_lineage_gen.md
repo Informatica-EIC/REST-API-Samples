@@ -158,7 +158,7 @@ to summarize (any platform, from the `python` folder):
     - python-dotenv - command-line handling
     - openpyxl - some utilities read/write excel  (not used for xdoc_lineage_gen)
 - configure connection to EDC (stores as a .env file, or other as needed, one time for each EDC instance)
-  - `uv run xdoc_lineage_gen.py --setup`
+  - `uv run setupConnection.py`
     - prompts user for edc url (https://server:port), user and password
 - run the xdoc_lineage_gen process
   - `uv run xdoc_lineage_gen.py -rn <resource_to_process>`

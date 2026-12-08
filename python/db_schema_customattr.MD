@@ -129,7 +129,7 @@ this utility is written in python and can be executed in 2 ways:-
   - git clone https://github.com/Informatica-EIC/REST-API-Samples.git
 - install [uv](https://docs.astral.sh/uv/) (preferred - works on any platform, see [README.md](README.md#getting-started)).  uv downloads python (3.12, see `.python-version`) and the 3rd party libraries (requests, python-dotenv) into an isolated environment, so there is no venv/activate/pip step
 - setup connection to EDC (creates .env file, or other name of your choice)
-  - `uv run setupConnection.py`      (alternative - `uv run db_schema_customattr.py --setup`)
+  - `uv run setupConnection.py`
     - you will be promted for edc url, user id, pwd and have the option to write to .env file.  default file is named .env (in current folder)
 - run the script
   - `uv run db_schema_customattr.py -h`

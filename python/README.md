@@ -82,7 +82,8 @@ REST API Authentication
     * e.g  "envFile": "${workspaceFolder}/.env",        // and add any settings to .env (preferred - also works with docker)
     * e.g. "env" : {"INFA_EDC_AUTH" : "Basic dXNlcjE6YUNvbXBsIWNAdGVkUGEkM3cwcmQ="}, (works but prefer .env file)
   * Note:  any files inside of .vscode (e.g. launch.json) will be excluded from the git repo (each user has their own local version)
-* you can also use setupConnection.py to create a .env file that stores the catalog url and the encoded user credentials
+* use `setupConnection.py` to create a .env file that stores the catalog url and the encoded user credentials - `uv run setupConnection.py` (prompts for the url, user id and password, and gives you the option to save the settings to a file)
+  * this is the one way to set up a connection for all of the python scripts.  the `--setup` option that the other scripts show in their help does the same thing - it is there for the compiled/standalone versions of some scripts, so use setupConnection.py when you run the python scripts
 * TODO:  create a seperate document & recording disucssing authorization techniques (http header, .netrc, auth=)
 
 

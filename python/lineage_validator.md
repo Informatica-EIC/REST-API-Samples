@@ -76,23 +76,23 @@ lookup process
 
 follow guidelines for all python scripts, [README.md](./README.md)
 
-to setup a re-useable connection (by default in a file named .env, but can be saved to other filename), start passing --setup
+to setup a re-useable connection (by default in a file named .env, but can be saved to other filename), run setupConnection.py
 
-`python3 lineage_validator.py --setup`
+`uv run setupConnection.py`
 
 the system will prompt you for catalog url/port, id and password, and give you the option to save the settings to file
 
 to start the lineage validation process:-
 
-`python lineage_validator.py -lf <lineage_file>`
+`uv run lineage_validator.py -lf <lineage_file>`
 
 or using long-form parameter switch
 
-`python lineage_validator.py --lineage_file <lineage_file>`
+`uv run lineage_validator.py --lineage_file <lineage_file>`
 
 to print the command-line options
 
-`python lineage_validator.py --help`  or `python lineage_validator.py -h`
+`uv run lineage_validator.py --help`  or `uv run lineage_validator.py -h`
 
 ```
 usage: lineage_validator.py [-h] [-c EDCURL] [-v ENVFILE] [-a AUTH | -u USER] [-s SSLCERT] -lf LINEAGE_FILE [--setup]

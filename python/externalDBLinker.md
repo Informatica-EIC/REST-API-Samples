@@ -25,11 +25,11 @@ syntax: `usage: externalDBLinker.py [-h] [-c EDCURL] [-v ENVFILE] [-a AUTH | -u 
 
 
 to start the utility
-`python externalDBLinker.py <options>`
+`uv run externalDBLinker.py <options>`
 
 by default - all log messages are written to the console (stdout) to re-direct to a file, use this syntax.
 
-`python externalDBLinker.py > externalLinker.log &`
+`uv run externalDBLinker.py > externalLinker.log &`
 
 then you can `tail -f externalLinker.log` to monitor progress
 

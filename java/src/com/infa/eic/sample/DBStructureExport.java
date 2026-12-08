@@ -464,11 +464,11 @@ public class DBStructureExport {
 	 */
 	private void getExternalDbIdsForResource(String resourceName) {
 		String dbQuery = "core.resourceName:" + resourceName
-				+ " and core.classType:com.infa.ldm.relational.ExternalDatabase";
+				+ " AND core.classType:com.infa.ldm.relational.ExternalDatabase";
 
-		// Note: there is a bug here. the search adds a wildcard - so finding resource
-		// AdventureWorks will also return AdventureWorks2014
-		// quick work-around is to compare the found object id - with the resource name
+		// Note: the search is not an exact match - so finding resource AdventureWorks
+		// will also return AdventureWorks2014
+		// work-around: compare the found object id - with the resource name (below)
 
 		int total = 1000;
 		int offset = 0;
@@ -497,6 +497,11 @@ public class DBStructureExport {
 				// reference/lookup later
 				for (ObjectResponse or : response.getItems()) {
 					String dbId = or.getId();
+					// the search is not an exact match on the resource name - ignore objects from
+					// similarly named resources (e.g. <resourceName>_dq_profiling)
+					if (!dbId.startsWith(resourceName + "://")) {
+						continue;
+					}
 					this.externalDbIds.add(dbId);
 				}
 

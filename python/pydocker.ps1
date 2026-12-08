@@ -8,7 +8,10 @@ $dockerArgs = @("run", "--rm", "-i")
 # a terminal is needed for prompts (setupConnection.py), not for scripts/schedulers
 if (-not [Console]::IsInputRedirected) { $dockerArgs += "-t" }
 $dockerArgs += @("-v", "${PWD}:/usr/src/app", "-w", "/usr/src/app", "edc_py", "python")
-$dockerArgs += $args
+# powershell tab completion turns a file name into .\file - the container is linux: use / in relative paths (.\.env -> ./.env).
+# other backslashes are not changed (e.g. a security domain user COMPANY_LDAP\user_a)
+$scriptArgs = @(foreach ($a in $args) { if ($a -match '^\.{1,2}\\') { $a -replace '\\', '/' } else { $a } })
+$dockerArgs += $scriptArgs
 
 $stopwatch = [system.diagnostics.stopwatch]::startNew()
 & docker @dockerArgs

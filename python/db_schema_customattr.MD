@@ -127,17 +127,17 @@ this utility is written in python and can be executed in 2 ways:-
 ## Enrionment Setup (one time process) - as python script
 - get code from git repository (into any folder)
   - git clone https://github.com/Informatica-EIC/REST-API-Samples.git
-- setup python environment (will work on any platform)
-  - linux 8.x/macos - python3.12 -m venv .venv
-  - windows - python -m venv .venv  (use py --list to list available python versions)
-- activate python environment
-  - source .venv/bin/activate   (for linux & macos)
-  - .venv/scripts/activate.pst      (for windows)
-- download python 3rd party libraries  (one time setup per environment, installs requests, pythondotenv)
-  - python -m pip install -r requirements.txt  
+- install [uv](https://docs.astral.sh/uv/) (preferred - works on any platform, see [README.md](README.md#getting-started)).  uv downloads python (3.12, see `.python-version`) and the 3rd party libraries (requests, python-dotenv) into an isolated environment, so there is no venv/activate/pip step
 - setup connection to EDC (creates .env file, or other name of your choice)
-  - python setupConnection.py      (alternative - python db_schema_customattr.py --setup)
+  - `uv run setupConnection.py`
     - you will be promted for edc url, user id, pwd and have the option to write to .env file.  default file is named .env (in current folder)
+- run the script
+  - `uv run db_schema_customattr.py -h`
+
+alternative without uv (manual environment):
+- linux 8.x/macos - `python3.12 -m venv .venv`;  windows - `python -m venv .venv`  (use py --list to list available python versions)
+- activate it: `source .venv/bin/activate` (linux & macos), `.venv/scripts/activate.ps1` (windows powershell)
+- `python -m pip install -r requirements.txt`  (installs requests, python-dotenv), then run `python setupConnection.py` and `python db_schema_customattr.py`
 
 ## Environment setup - as standalone binary process
 

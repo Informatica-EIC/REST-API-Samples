@@ -6,7 +6,7 @@ provides the ability to link tables/columns in a database schema that are replic
 ## Usage
 Note:  usage has changed - no settings are hard coded, all can be provided via command-line arguments
 
-`python dbSchemaReplicationLineage.py <options>
+`uv run dbSchemaReplicationLineage.py <options>
 
 - `-lr` or `--leftresource` - name of the resource containing the schema on the left
 - `-ls` or `--leftschema` - name of the schema on the left
@@ -44,12 +44,12 @@ there are 5 tables in each schema
 
 Command-line syntax (assuming .env file has already been configured with INFA_EDC_URL and INFA_EDC_AUTH settings)
 
-```python dbSchemaReplicationLineage.py -lr PIM_Oracle -ls PIM -rr PIM_SQLServer -rs dbo```
+```uv run dbSchemaReplicationLineage.py -lr PIM_Oracle -ls PIM -rr PIM_SQLServer -rs dbo```
 
 the following output is created on the console
 
 ```
-python dbSchemaReplicationLineage.py -lr PIM_Oracle -ls PIM -rr PIM_SQLServer -rs dbo
+uv run dbSchemaReplicationLineage.py -lr PIM_Oracle -ls PIM -rr PIM_SQLServer -rs dbo
         reading common env/env file/cmd settings
 ready to check .env file .env
                 loading from .env file .env

@@ -8,19 +8,15 @@ for setup notes - refer to README.MD
 
 TLDR
 
-- requires python 3.6+
-- requirements.txt lists dependent python packages (requests & python-dotenv)
-- best practice:  create virtual environment
-    - python3 -m venv .venv
-    - .venv/scripts/activate.ps1    (for windows, powershell)
-    - source .venv/bin/activate     (linux & macox)
+- requires python 3.11+ (older, unsupported versions are not tested) - the preferred way to run is [uv](https://docs.astral.sh/uv/) (installs python and the packages in pyproject.toml - requests, python-dotenv, openpyxl - in an isolated environment; no venv/pip steps).  see [README.md](README.md#getting-started)
 - to setup edc connectivity 
-    python findDuplicateDomains.py --setup
+    `uv run setupConnection.py`
         you will be prompted for edc url:port, userid and pwd - default will save to .env file 
+- (alternative without uv: create a venv, `pip install -r requirements.txt`, then run `python findDuplicateDomains.py` - see the README)
 
 # usage
 
-python findDuplicateDomains.py <options>   (use -h to print all options)
+`uv run findDuplicateDomains.py <options>`   (use -h to print all options)
 
 ```
 findDuplicateDomains.py starting in C:\dev\REST-API-Samples\python

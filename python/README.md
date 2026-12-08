@@ -49,9 +49,31 @@ Getting Started
 
 * **python version** - `uv python list` shows what is available.  `uv python pin 3.13` changes the version for the folder (`.python-version`), `uv run --python 3.13 <script>.py` is for a single run.  python 3.11 is the oldest supported version
 * **IDE** (VS Code, pycharm) - run `uv sync` once (or any `uv run`) and select `.venv/Scripts/python.exe` (windows) or `.venv/bin/python` (linux/macos) as the interpreter
-* **new packages** - `uv add <package>` updates `pyproject.toml` and `uv.lock`.  `requirements.txt` is kept for pip and docker - keep both in step (`uv add -r requirements.txt` copies the packages from `requirements.txt` to `pyproject.toml`)
+* **new packages** - `uv add <package>` updates `pyproject.toml` and `uv.lock`.  `requirements.txt` is kept for pip - keep both in step (`uv add -r requirements.txt` copies the packages from `requirements.txt` to `pyproject.toml`)
 * **without pyproject.toml** (e.g. a script copied to another folder) - `uv run --no-project --with-requirements requirements.txt python <script>.py`
 * **behind a corporate proxy/firewall** - if uv fails with a certificate error (e.g. `invalid peer certificate: UnknownIssuer`) when it downloads python or packages, add `--system-certs` so uv uses the operating system certificate store (e.g. `uv run --system-certs <script>.py`).  if the environment variable `SSL_CERT_FILE` points to a certificate bundle that does not include the package index (pypi.org), unset it for the uv command
+
+### Alternative: Docker
+
+if you can not install uv or python, run the scripts in a container (python 3.12 and the packages from `pyproject.toml` / `uv.lock` are in the image):
+
+1. install docker (e.g. Docker Desktop)
+2. build the image, from the `python` folder (one time, and again when `pyproject.toml` / `uv.lock` change):
+
+   ```
+   docker build -t edc_py .
+   ```
+3. run a script with `pydocker.ps1` (windows powershell) or `pydocker.sh` (linux/macos) - same arguments as the script itself:
+
+   ```
+   .\pydocker.ps1 setupConnection.py
+   .\pydocker.ps1 listAndCountCustomAttributes.py -v .env
+   ./pydocker.sh listAndCountCustomAttributes.py -v .env
+   ```
+
+* the `python` folder is mounted in the container: the scripts read the `.env` file there and write their output (e.g. `out/`) to the folder.  the scripts are not copied into the image, so changes to the scripts need no new build
+* the container reaches the catalog server over the normal network.  only if the catalog runs on the same linux machine (localhost) add `--network=host` to the `docker run` command in `pydocker.sh`
+* if the build fails with a certificate error (a proxy that inspects TLS), the docker desktop proxy / certificate settings need to allow the downloads from ghcr.io and pypi.org
 
 ### Alternative: python venv + pip
 
@@ -77,7 +99,7 @@ REST API Authentication
   * e.g. `COMPANY_LDAP\user_a`
 * use the encodeUser.py script - to create the basic auth encoding for your user, and store in a variable named `INFA_EDC_AUTH`
   * you can set the variable for each session, so it is not stored anywhere
-  * if using docker - you can add this variable to an .env file to pass to docker at runtime
+  * if using docker - the scripts read the .env file in the python folder (the folder is mounted in the container), nothing else to pass
   * if using VS Code - you can add and "env" setting for individual environment variables used in the debugger (launch.json)
     * e.g  "envFile": "${workspaceFolder}/.env",        // and add any settings to .env (preferred - also works with docker)
     * e.g. "env" : {"INFA_EDC_AUTH" : "Basic dXNlcjE6YUNvbXBsIWNAdGVkUGEkM3cwcmQ="}, (works but prefer .env file)

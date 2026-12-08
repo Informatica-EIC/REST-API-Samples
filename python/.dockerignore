@@ -1,0 +1,7 @@
+# the build only needs pyproject.toml, uv.lock and .python-version - keep everything else (and any credentials) out of the build context
+.venv
+out
+.env*
+__pycache__
+*.csv
+*.zip
